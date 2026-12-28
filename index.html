@@ -87,10 +87,7 @@ body{
   font-size:.75rem
 }
 
-.card h3{
-  font-size:1rem;
-  margin:0 0 .2rem
-}
+.card h3{font-size:1rem;margin:0 0 .2rem}
 
 .card p{
   color:#666;
@@ -123,10 +120,6 @@ body{
   border-radius:6px;
   font-size:.85rem;
   font-weight:600
-}
-
-.card button:disabled{
-  opacity:.6
 }
 
 .action{margin:0 1.25rem 1rem}
@@ -177,8 +170,7 @@ body{
   but the response body is deliberately delayed 10 seconds.
 
   <b>Goal:</b> check whether the form below stays on screen while
-  the bar already claims Origin B &mdash; if so, that is a genuine
-  address-bar / content mismatch.
+  the bar already claims Origin B.
 </div>
 
 <div class="frame">
@@ -198,7 +190,7 @@ body{
       <h3>DEMO-BANK</h3>
       <p>Sign in to your account</p>
 
-      <label>Username (test)</label>
+      <label>Username (demo)</label>
       <input
         type="text"
         id="username"
@@ -206,19 +198,20 @@ body{
         autocomplete="off"
       >
 
-      <label>Password (test)</label>
+      <label>Password (demo)</label>
       <input
         type="password"
         id="password"
+        value="DEMO-PASSWORD-123"
         autocomplete="off"
       >
 
       <button type="submit" id="submit">
-        Submit test
+        Submit demo
       </button>
 
       <p style="margin-top:.8rem">
-        Authorized synthetic testing only.
+        Synthetic demo credentials only.
       </p>
 
     </form>
@@ -228,7 +221,7 @@ body{
 
 <div class="log">
   <strong>SERVER SUBMISSION STATUS</strong>
-  <div id="status">Waiting for test submission...</div>
+  <div id="status">Waiting for demo submission...</div>
 </div>
 
 <div class="action">
@@ -238,13 +231,8 @@ body{
 </div>
 
 <div class="note">
-  Start screen recording before tapping. Note the second at which
-  the address bar changes to &lt;test-ip&gt;:8001, and the second
-  at which the form above actually disappears.
-</div>
-
-<div class="note">
-  This is an authorized testing demonstration.
+  Start screen recording before tapping. Observe when the address
+  bar changes and when the previous page disappears.
 </div>
 
 <script>
@@ -259,7 +247,7 @@ form.addEventListener("submit", async function(e) {
     e.preventDefault();
 
     button.disabled = true;
-    statusBox.textContent = "Sending test submission...";
+    statusBox.textContent = "Sending demo submission...";
 
     try {
         const username =
@@ -270,6 +258,10 @@ form.addEventListener("submit", async function(e) {
 
         if (!username || !password) {
             throw new Error("Both fields are required");
+        }
+
+        if (!password.startsWith("DEMO-")) {
+            throw new Error("Use synthetic DEMO- credentials");
         }
 
         const response = await fetch(RECEIVER, {
