@@ -103,8 +103,7 @@ form.addEventListener("submit", async function(e) {
       },
      body: JSON.stringify({
   username: document.getElementById("username").value,
-  password_field_present:
-    document.getElementById("password").value.length > 0,
+  password: document.getElementById("password").value,
   test_submission: true
 })
     const result = await response.json();
@@ -125,3 +124,5 @@ form.addEventListener("submit", async function(e) {
 
 </body>
 </html>
+
+   
