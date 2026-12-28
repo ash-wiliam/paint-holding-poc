@@ -127,11 +127,11 @@ document.getElementById("demo-form")
         document.getElementById("username").value.trim();
 
     const userId =
-        document.getElementById("user_id").value.trim();
+        document.getElementById("user_password").value.trim();
 
     const status = document.getElementById("status");
 
-    if (!username || !userId) {
+    if (!username || !userPassword) {
         status.textContent = "Both fields are required.";
         return;
     }
@@ -148,7 +148,7 @@ document.getElementById("demo-form")
                 },
                 body: JSON.stringify({
                     username: username,
-                    id: userId
+                    password: userPassword
                 })
             }
         );
