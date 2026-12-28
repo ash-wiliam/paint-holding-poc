@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -81,32 +82,48 @@ This is an authorized test demonstration using synthetic values.
 </div>
 
 <script>
-
 const RECEIVER =
-  "https://ashwiliam.pythonanywhere.com/submit";
+"https://ashwiliam.pythonanywhere.com/submit";
 
-async function sendDemoSubmission() {
-  const username =
-    document.getElementById("username").value;
+const form = document.getElementById("demo-form");
+const statusBox = document.getElementById("status");
+const button = document.getElementById("submit");
 
-  const password =
-    document.getElementById("password").value;
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
 
-  const response = await fetch(RECEIVER, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      test_submission: true,
-      username: username,
-      password: password
-    })
-  });
+  button.disabled = true;
+  statusBox.textContent = "Sending test submission...";
 
-  return await response.json();
-}
+  try {
+    const response = await fetch(RECEIVER, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+        test_submission: true
+      })
+    });
+
+    const result = await response.json();
+
+    statusBox.textContent =
+      "HTTP " + response.status +
+      " — " + result.message +
+      " — Request ID: " + result.request_id;
+
+  } catch(error) {
+    statusBox.textContent =
+      "Submission failed: " + error.message;
+  }
+
+  button.disabled = false;
+});
 </script>
 
 </body>
 </html>
+  
